@@ -1,0 +1,45 @@
+# Dependency directories
+node_modules/
+**/node_modules/
+
+# Local env files (highly critical for security)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+backend/.env
+frontend/.env
+
+# Build outputs
+dist/
+**/dist/
+dist-ssr
+*.local
+
+# Executables and big binaries
+cloudflared.exe
+*.exe
+
+# Cache and IDE files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Temporary log and tunnel files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+cf-*.txt
+tunnel-log.txt
+official-link.txt
+tunnel.txt
+get-tunnel.js
+auto-tunnel.js
