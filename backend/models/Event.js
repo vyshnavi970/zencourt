@@ -6,6 +6,7 @@ const eventSchema = new mongoose.Schema({
   time: { type: String, required: true },
   location: { type: String, default: 'HSR Layout, Bangalore' },
   entryFee: { type: Number, required: true },
+  type: { type: String, default: 'Tournament' },
   participants: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }]
 }, { timestamps: true });
 

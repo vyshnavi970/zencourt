@@ -8,9 +8,11 @@ export default {
   theme: {
     extend: {
       colors: {
+        'brand-primary': '#10B981',
         'brand-green': '#10B981',
         'brand-yellow': '#FBBF24',
         'brand-dark': '#111827',
+        'brand-white': '#FFFFFF',
       }
     },
   },

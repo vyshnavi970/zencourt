@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="d" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#6d28d9" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#d)" />
+  <path d="M150 670 C250 550 450 520 650 620 C850 720 1030 560 1100 450" fill="none" stroke="#f8fafc" stroke-width="16" opacity="0.18" />
+  <circle cx="880" cy="190" r="100" fill="#ffffff" opacity="0.18" />
+  <text x="50%" y="45%" text-anchor="middle" fill="#f8fafc" font-family="Inter, sans-serif" font-size="88" font-weight="800">Night Smash</text>
+  <text x="50%" y="58%" text-anchor="middle" fill="#e0e7ff" font-family="Inter, sans-serif" font-size="42" font-weight="700">Afterwork</text>
+</svg>

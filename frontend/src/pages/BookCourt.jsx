@@ -59,6 +59,19 @@ const BookCourt = () => {
     </div>
   );
 
+  if (!loading && courts.length === 0) return (
+    <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center">
+      <h2 className="text-4xl font-black text-brand-dark mb-4">No Courts Available</h2>
+      <p className="text-gray-500 mb-6">We couldn’t load any courts right now. Please check your network or try again shortly.</p>
+      <button
+        onClick={() => window.location.reload()}
+        className="bg-brand-primary text-brand-dark px-8 py-4 rounded-3xl font-black hover:scale-105 transition-all"
+      >
+        Reload Courts
+      </button>
+    </div>
+  );
+
   return (
     <div className="max-w-5xl mx-auto pb-44 px-4 bg-gray-50/30">
       {/* Header Section */}
@@ -214,53 +227,69 @@ const BookCourt = () => {
         </div>
       </div>
 
-      {/* Courts Grid (₹950 Fixed) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-        {courts.map((court, index) => (
-          <button
-            key={court._id}
-            onClick={() => setSelectedCourt(court._id)}
-            className={`group relative p-10 rounded-[3.5rem] border-4 transition-all duration-700 text-left overflow-hidden ${
-              selectedCourt === court._id 
-              ? 'border-brand-green bg-white shadow-[0_40px_80px_-20px_rgba(16,185,129,0.25)] scale-[1.03] z-10' 
-              : 'border-transparent bg-white hover:shadow-2xl hover:border-brand-green/20 hover:scale-[1.01]'
-            }`}
-          >
-            {index === 0 && (
-              <div className="absolute -left-12 top-6 bg-brand-yellow text-brand-dark px-14 py-1 -rotate-45 text-[10px] font-black uppercase tracking-widest shadow-lg">
-                Best Value
-              </div>
-            )}
-            
-            {court.hasRecording && (
-              <div className="absolute top-8 right-8 flex items-center gap-2 bg-red-500 text-white px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-[0.15em] shadow-lg animate-pulse">
-                <Video size={12} />
-                Live Rec
-              </div>
-            )}
-            
-            <div className={`w-20 h-20 rounded-4xl flex items-center justify-center mb-8 transition-all duration-700 ${
-              selectedCourt === court._id ? 'bg-brand-green text-brand-dark shadow-xl' : 'bg-gray-50 text-gray-300 group-hover:scale-110 group-hover:bg-gray-100'
-            }`}>
-              <MapPin size={36} />
-            </div>
-            
-            <h3 className="font-black text-3xl text-brand-dark mb-2 tracking-tight">{court.name}</h3>
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-8">HSR Layout • Sector 2</p>
-            
-            <div className="flex items-center justify-between pt-6 border-t border-gray-50">
-              <div className="flex flex-col">
-                <span className="text-[10px] font-black text-gray-300 uppercase tracking-[0.2em] mb-1">Per Slot</span>
-                <span className="text-4xl font-black text-brand-dark tracking-tighter">₹{court.price}</span>
-              </div>
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-700 ${
-                selectedCourt === court._id ? 'bg-brand-green text-brand-dark rotate-0' : 'bg-gray-50 text-gray-300 -rotate-45 group-hover:rotate-0 group-hover:bg-brand-dark group-hover:text-white'
-              }`}>
-                <ChevronRight size={28} />
-              </div>
-            </div>
-          </button>
-        ))}
+      <div className="mb-16">
+        <h2 className="text-3xl font-black text-brand-dark mb-8 tracking-tight">Select Court</h2>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {courts.map((court, index) => {
+            const isSelected = court._id === selectedCourt;
+            const isBestValue = index === 0; // Highlight the first court as best value
+            return (
+              <button
+                key={court._id}
+                onClick={() => setSelectedCourt(court._id)}
+                className={`group p-8 rounded-[2.5rem] text-left transition-all duration-300 flex flex-col justify-between min-h-96 border-4 relative overflow-hidden ${
+                  isSelected
+                    ? 'border-brand-green bg-brand-green/2 shadow-[0_20px_50px_-15px_rgba(16,185,129,0.15)]'
+                    : 'border-gray-200 bg-white shadow-sm hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-1'
+                }`}
+              >
+                {/* Best Value Ribbon */}
+                {isBestValue && (
+                  <div className="absolute -left-8 top-6 bg-[#FFD02C] text-brand-dark px-10 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest transform -rotate-12 shadow-md">
+                    BEST VALUE
+                  </div>
+                )}
+
+                {/* Top Row: MapPin Container & Video Rec Badge */}
+                <div className="flex justify-between items-start w-full">
+                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${
+                    isSelected ? 'bg-brand-green text-brand-dark shadow-lg shadow-brand-green/20' : 'bg-gray-100 text-gray-400'
+                  }`}>
+                    <MapPin size={24} />
+                  </div>
+                  {court.hasRecording && (
+                    <span className="flex items-center gap-1.5 bg-red-500 text-white px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-wider animate-pulse shadow-sm">
+                      <Video size={12} className="fill-current" />
+                      Live Rec
+                    </span>
+                  )}
+                </div>
+
+                {/* Middle: Title & Subtitle */}
+                <div className="grow flex flex-col justify-center my-6">
+                  <h3 className="font-black text-2xl text-brand-dark tracking-tight leading-tight group-hover:text-brand-green transition-colors">{court.name}</h3>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-2">{court.location || 'HSR LAYOUT • SECTOR 2'}</p>
+                </div>
+
+                {/* Bottom Row: Price & Chevron Button */}
+                <div className="flex items-end justify-between pt-6 border-t border-gray-100 w-full">
+                  <div>
+                    <span className="text-[9px] uppercase tracking-[0.25em] text-gray-400 block mb-1 font-bold">Per Slot</span>
+                    <span className="text-3xl font-black text-brand-dark">₹{court.price}</span>
+                  </div>
+                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${
+                    isSelected 
+                      ? 'bg-brand-green text-brand-dark shadow-md shadow-brand-green/20' 
+                      : 'bg-gray-100 text-gray-400 group-hover:bg-brand-green group-hover:text-brand-dark group-hover:shadow-md'
+                  }`}>
+                    <ChevronRight size={20} />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Sticky Booking Action */}

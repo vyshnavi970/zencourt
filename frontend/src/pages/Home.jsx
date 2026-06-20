@@ -39,7 +39,7 @@ const Home = () => {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-6 w-full sm:w-auto px-4">
-            <Link to="/book-court" className="group bg-brand-primary text-brand-dark px-12 py-6 rounded-2xl font-black text-xl hover:scale-105 transition-all shadow-[0_20px_50px_-10px_rgba(16,185,129,0.5)] flex items-center justify-center gap-3">
+            <Link to="/book-court" className="group bg-white text-brand-dark border border-brand-dark/10 px-12 py-6 rounded-2xl font-black text-xl hover:bg-brand-primary hover:text-brand-white transition-all duration-300 shadow-[0_25px_70px_-25px_rgba(255,255,255,0.8)] flex items-center justify-center gap-3">
               Book Instant Slot
               <ChevronRight className="group-hover:translate-x-1 transition-transform" />
             </Link>
@@ -85,46 +85,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Why ZenCourt Section */}
-      <section className="bg-white rounded-[4rem] p-12 md:p-24 shadow-sm border border-gray-100 flex flex-col md:flex-row gap-20 items-center">
-        <div className="flex-1 space-y-10">
-          <div className="space-y-4">
-            <h2 className="text-5xl font-black text-brand-dark tracking-tighter leading-tight">
-              Built for <span className="text-brand-primary italic">Professionals.</span>
-            </h2>
-            <p className="text-gray-500 text-lg font-medium leading-relaxed">
-              We've combined Silicon Valley technology with professional sports infrastructure to give you the ultimate pickleball experience in HSR Layout.
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            <BenefitItem icon={<ShieldCheck className="text-brand-primary" />} text="Seamless OTP Login via Firebase" />
-            <BenefitItem icon={<Zap className="text-brand-primary" />} text="Instant Payments with Razorpay" />
-            <BenefitItem icon={<MapPin className="text-brand-primary" />} text="Centrally located in HSR Sector 2" />
-          </div>
-
-          <div className="flex gap-10 border-t border-gray-100 pt-10">
-            <div>
-              <span className="block text-4xl font-black text-brand-dark">06</span>
-              <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Plexipave Courts</span>
-            </div>
-            <div>
-              <span className="block text-4xl font-black text-brand-dark">1.2k+</span>
-              <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Active Players</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex-1 relative">
-          <div className="aspect-square bg-brand-primary/10 rounded-[4rem] flex items-center justify-center p-12">
-            <img 
-              src="https://images.unsplash.com/photo-1594470117722-de4b9a02ebed?auto=format&fit=crop&q=80" 
-              alt="Coach" 
-              className="rounded-[3rem] shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-700 h-full w-full object-cover"
-            />
-          </div>
-        </div>
-      </section>
     </div>
   );
 };

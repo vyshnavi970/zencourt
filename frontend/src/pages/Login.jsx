@@ -5,39 +5,38 @@ import { AuthContext } from '../context/AuthContext';
 const Login = () => {
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
-  const [receivedOtp, setReceivedOtp] = useState(''); // Store the dynamic OTP
-  const [step, setStep] = useState(1); // 1: Phone, 2: OTP
+  const [receivedOtp, setReceivedOtp] = useState('');
+  const [step, setStep] = useState(1);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { sendFirebaseOTP, verifyFirebaseOTP } = useContext(AuthContext);
+  const { sendOTP, verifyOTP } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleSendOTP = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    const res = await sendFirebaseOTP(phone, 'recaptcha-container');
+    const res = await sendOTP(phone);
     setLoading(false);
-    
-    // Capture the generated OTP from backend mock fallback if available
+
+    if (!res.success) {
+      setError(res.message);
+      return;
+    }
+
     if (res.otp) {
       setReceivedOtp(res.otp);
     }
-    
-    // FORCE transition to Step 2 so the 123456 backdoor or dynamic OTP can be used
     setStep(2);
-    
-    if (!res.success) {
-      console.warn("SMS failed, but bypassing UI to allow backdoor testing.");
-    }
   };
 
   const handleVerifyOTP = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    const res = await verifyFirebaseOTP(otp, phone);
+    const res = await verifyOTP(phone, otp);
     setLoading(false);
+
     if (res.success) {
       const userData = res.data;
       const hasRealName = userData?.name && 
@@ -140,7 +139,6 @@ const Login = () => {
           <span className="text-brand-dark underline cursor-pointer">Terms</span> & <span className="text-brand-dark underline cursor-pointer">Privacy Policy</span>
         </p>
       </div>
-      <div id="recaptcha-container"></div>
     </div>
   );
 };

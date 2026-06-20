@@ -17,22 +17,30 @@ import {
 
 const Dashboard = () => {
   const [bookings, setBookings] = useState([]);
+  const [joinedGames, setJoinedGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const { user } = useContext(AuthContext);
   const { cartItems } = useCart();
 
   useEffect(() => {
-    const fetchBookings = async () => {
+    const fetchDashboardData = async () => {
       try {
-        const { data } = await api.get('/api/bookings/my-bookings');
-        setBookings(data.slice(0, 3)); // Only show recent 3
+        const [bookingsRes, gamesRes] = await Promise.all([
+          api.get('/api/bookings/my-bookings'),
+          api.get('/api/games')
+        ]);
+        setBookings(bookingsRes.data.slice(0, 3));
+        const myGames = gamesRes.data.filter(game => 
+          game.players.some(p => p.user === user._id || (p.user && p.user._id === user._id))
+        );
+        setJoinedGames(myGames);
       } catch (error) {
-        console.error('Failed to fetch bookings', error);
+        console.error('Failed to fetch dashboard data', error);
       } finally {
         setLoading(false);
       }
     };
-    if (user) fetchBookings();
+    if (user) fetchDashboardData();
   }, [user]);
 
   if (loading) return (
@@ -96,65 +104,106 @@ const Dashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        {/* Recent Bookings */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="flex items-center justify-between px-2">
-            <h2 className="text-2xl font-black text-brand-dark flex items-center gap-2">
-              <History className="text-brand-primary" />
-              Recent Bookings
-            </h2>
-            <Link to="/my-bookings" className="text-brand-primary font-bold text-sm flex items-center hover:underline">
-              View All <ChevronRight size={16} />
-            </Link>
+        {/* Recent Bookings & Registered Matches */}
+        <div className="lg:col-span-2 space-y-10">
+          
+          {/* Recent Bookings */}
+          <div className="space-y-6">
+            <div className="flex items-center justify-between px-2">
+              <h2 className="text-2xl font-black text-brand-dark dark:text-white flex items-center gap-2">
+                <History className="text-brand-primary" />
+                Recent Bookings
+              </h2>
+              <Link to="/my-bookings" className="text-brand-primary font-bold text-sm flex items-center hover:underline">
+                View All <ChevronRight size={16} />
+              </Link>
+            </div>
+
+            <div className="space-y-4">
+              {bookings.length === 0 ? (
+                <div className="bg-white dark:bg-gray-900 p-10 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 text-center space-y-4">
+                  <Calendar className="mx-auto text-gray-200 dark:text-gray-700" size={48} />
+                  <p className="text-gray-400 font-medium">No recent bookings found.</p>
+                </div>
+              ) : (
+                bookings.map(booking => (
+                  <div key={booking._id} className="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-gray-800 flex items-center justify-between group hover:border-brand-primary transition-all">
+                    <div className="flex items-center gap-6">
+                      <div className="w-14 h-14 bg-gray-50 dark:bg-gray-800 rounded-2xl flex items-center justify-center text-brand-dark dark:text-white font-black text-lg">
+                        {new Date(booking.slot?.startTime).getDate()}
+                      </div>
+                      <div>
+                        <h4 className="font-black text-brand-dark dark:text-white">{booking.court?.name || 'Pickleball Court'}</h4>
+                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                          {new Date(booking.slot?.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • HSR Layout
+                        </p>
+                      </div>
+                    </div>
+                    <div className={`text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest ${
+                      booking.paymentStatus === 'Completed' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'
+                    }`}>
+                      {booking.paymentStatus}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
 
-          <div className="space-y-4">
-            {bookings.length === 0 ? (
-              <div className="bg-white p-10 rounded-[2.5rem] border border-gray-100 text-center space-y-4">
-                <Calendar className="mx-auto text-gray-200" size={48} />
-                <p className="text-gray-400 font-medium">No recent bookings found.</p>
-              </div>
-            ) : (
-              bookings.map(booking => (
-                <div key={booking._id} className="bg-white p-6 rounded-3xl border border-gray-100 flex items-center justify-between group hover:border-brand-primary transition-all">
-                  <div className="flex items-center gap-6">
-                    <div className="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center text-brand-dark font-black text-lg">
-                      {new Date(booking.slot?.startTime).getDate()}
-                    </div>
-                    <div>
-                      <h4 className="font-black text-brand-dark">{booking.court?.name || 'Pickleball Court'}</h4>
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                        {new Date(booking.slot?.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • HSR Layout
-                      </p>
-                    </div>
-                  </div>
-                  <div className={`text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest ${
-                    booking.paymentStatus === 'Completed' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'
-                  }`}>
-                    {booking.paymentStatus}
-                  </div>
+          {/* Registered Matches */}
+          <div className="space-y-6">
+            <div className="flex items-center justify-between px-2">
+              <h2 className="text-2xl font-black text-brand-dark dark:text-white flex items-center gap-2">
+                <Trophy className="text-brand-primary" />
+                Registered Matches
+              </h2>
+              <Link to="/join-game" className="text-brand-primary font-bold text-sm flex items-center hover:underline">
+                Browse Matches <ChevronRight size={16} />
+              </Link>
+            </div>
+
+            <div className="space-y-4">
+              {joinedGames.length === 0 ? (
+                <div className="bg-white dark:bg-gray-900 p-10 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 text-center space-y-4">
+                  <Trophy className="mx-auto text-gray-200 dark:text-gray-700" size={48} />
+                  <p className="text-gray-400 font-medium">No registered matches found.</p>
                 </div>
-              ))
-            )}
+              ) : (
+                joinedGames.map(game => (
+                  <div key={game._id} className="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-gray-800 flex items-center justify-between group hover:border-brand-primary transition-all">
+                    <div className="flex items-center gap-6">
+                      <div className="w-14 h-14 bg-brand-green/10 text-brand-green rounded-2xl flex items-center justify-center font-black text-lg">
+                        {game.gameType.charAt(0)}
+                      </div>
+                      <div>
+                        <h4 className="font-black text-brand-dark dark:text-white">{game.gameType} Match ({game.skillLevel})</h4>
+                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                          {game.date ? game.date.replace(/-/g, '.') : ''} • {game.time}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest bg-emerald-100 text-emerald-600">
+                      Joined
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
+
         </div>
 
         {/* Action Sidebar */}
         <div className="space-y-6">
           <h2 className="text-2xl font-black text-brand-dark dark:text-white px-2">Intelligence</h2>
           
-          {/* AI Suggestions */}
+          {/* Matchmaking */}
           <div className="bg-brand-dark p-8 rounded-[2.5rem] text-white relative overflow-hidden group border border-white/5">
             <div className="relative z-10">
-              <div className="flex items-center gap-2 mb-4">
-                <Zap size={16} className="text-brand-primary fill-brand-primary" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-brand-primary">AI Recommendation</span>
-              </div>
-              <h4 className="font-black text-xl mb-2">Ideal Opponent</h4>
-              <p className="text-xs font-bold text-gray-400 mb-6 leading-relaxed">Based on your {user.skillLevel || 'Beginner'} level, we recommend matching with <span className="text-white">Player #842</span> this weekend.</p>
-              <button className="w-full bg-white/10 hover:bg-white/20 py-3 rounded-xl font-black text-xs transition-all border border-white/10">
-                View Matchup
-              </button>
+              <h4 className="font-black text-xl mb-2">Matchmaking</h4>
+              <Link to="/join-game" className="block w-full text-center bg-white/10 hover:bg-white/20 py-3 rounded-xl font-black text-xs transition-all border border-white/10">
+                Join Match
+              </Link>
             </div>
             <div className="absolute top-0 right-0 w-32 h-32 bg-brand-primary/10 rounded-full blur-3xl"></div>
           </div>

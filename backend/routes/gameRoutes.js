@@ -3,7 +3,7 @@ const { getGames, createGame, joinGame } = require('../controllers/gameControlle
 const { protect, admin } = require('../middleware/auth');
 const router = express.Router();
 
-router.route('/').get(getGames).post(protect, admin, createGame);
+router.route('/').get(getGames).post(protect, createGame);
 router.route('/:id/join').post(protect, joinGame);
 
 module.exports = router;

@@ -10,7 +10,7 @@ import Events from './pages/Events';
 import Dashboard from './pages/Dashboard';
 import AdminPanel from './pages/AdminPanel';
 import ProfileSetup from './pages/ProfileSetup';
-import Cart from './components/Cart';
+import Cart from './pages/Cart';
 import BookingHistory from './pages/BookingHistory';
 import Tournaments from './pages/Tournaments';
 import Ranking from './pages/Ranking';

@@ -1,14 +1,11 @@
 import { createContext, useState, useEffect } from 'react';
-import axios from 'axios';
-import { auth } from '../firebase';
-import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
+import api from '../utils/api';
 
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [confirmationResult, setConfirmationResult] = useState(null);
 
   useEffect(() => {
     const userInfo = localStorage.getItem('userInfo');
@@ -20,7 +17,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const { data } = await axios.post('/api/auth/login', { email, password });
+      const { data } = await api.post('/api/auth/login', { email, password });
       setUser(data);
       localStorage.setItem('userInfo', JSON.stringify(data));
       return { success: true };
@@ -31,7 +28,7 @@ export const AuthProvider = ({ children }) => {
 
   const signup = async (name, email, password) => {
     try {
-      const { data } = await axios.post('/api/auth/signup', { name, email, password });
+      const { data } = await api.post('/api/auth/signup', { name, email, password });
       setUser(data);
       localStorage.setItem('userInfo', JSON.stringify(data));
       return { success: true };
@@ -40,84 +37,20 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const setupRecaptcha = (containerId) => {
-    if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, containerId, {
-        'size': 'invisible',
-        'callback': (response) => {
-          console.log("Recaptcha resolved");
-        }
-      });
-    }
-  };
-
-  const sendFirebaseOTP = async (phone, containerId) => {
-    try {
-      if (!auth.app.options.apiKey || auth.app.options.apiKey === 'YOUR_API_KEY') {
-        throw new Error("Invalid Firebase API Key. Running in Testing Mode.");
-      }
-      setupRecaptcha(containerId);
-      const appVerifier = window.recaptchaVerifier;
-      const formatPhone = phone.startsWith('+') ? phone : `+91${phone}`;
-      const confirmation = await signInWithPhoneNumber(auth, formatPhone, appVerifier);
-      setConfirmationResult(confirmation);
-      return { success: true };
-    } catch (error) {
-      console.warn("Firebase SMS error (Falling back to Backend OTP):", error.message);
-      // FALLBACK: Use backend OTP if Firebase fails
-      return sendOTP(phone);
-    }
-  };
-
-  const verifyFirebaseOTP = async (otp, phone) => {
-    try {
-      // MASTER OTP BYPASS FOR TESTING
-      if (otp === '123456') {
-        const dummyUser = {
-          _id: 'test-user-id',
-          phone,
-          name: 'Zen User',
-          token: 'dummy-token'
-        };
-        setUser(dummyUser);
-        localStorage.setItem('userInfo', JSON.stringify(dummyUser));
-        return { success: true, data: dummyUser };
-      }
-
-      if (confirmationResult) {
-        const result = await confirmationResult.confirm(otp);
-        const fbUser = result.user;
-        
-        const { data } = await axios.post('/api/auth/verify-otp', { 
-          phone: fbUser.phoneNumber, 
-          firebaseUid: fbUser.uid,
-          isFirebase: true 
-        });
-        
-        setUser(data);
-        localStorage.setItem('userInfo', JSON.stringify(data));
-        return { success: true, data };
-      } else {
-        return verifyOTP(phone, otp);
-      }
-    } catch (error) {
-      return { success: false, message: error.message };
-    }
-  };
-
   const sendOTP = async (phone) => {
-    // Keeping existing backend OTP as fallback
     try {
-      const { data } = await axios.post('/api/auth/send-otp', { phone });
+      const { data } = await api.post('/api/auth/send-otp', { phone });
       return { success: true, otp: data.otp };
     } catch (error) {
       return { success: false, message: error.response?.data?.message || 'Failed to send OTP' };
     }
   };
 
-  const verifyOTP = async (phone, otp) => {
+  const verifyOTP = async (phone, otp, name) => {
     try {
-      const { data } = await axios.post('/api/auth/verify-otp', { phone, otp });
+      const payload = { phone, otp };
+      if (name) payload.name = name;
+      const { data } = await api.post('/api/auth/verify-otp', payload);
       setUser(data);
       localStorage.setItem('userInfo', JSON.stringify(data));
       return { success: true, data };
@@ -139,7 +72,6 @@ export const AuthProvider = ({ children }) => {
   // Helper to check if profile is complete
   const isProfileComplete = () => {
     if (!user) return false;
-    // If user has a real name (not auto-generated) and has age/gender set
     const hasRealName = user.name && 
       !user.name.startsWith('User-') && 
       !user.name.startsWith('Zen User') && 
@@ -149,8 +81,7 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider value={{ 
-      user, login, signup, sendOTP, verifyOTP, 
-      sendFirebaseOTP, verifyFirebaseOTP,
+      user, login, signup, sendOTP, verifyOTP,
       updateUser, logout, loading, isProfileComplete 
     }}>
       {children}

@@ -41,9 +41,10 @@ const Clinics = () => {
       const config = {
         headers: { Authorization: `Bearer ${user.token}` }
       };
-      await api.post(`/api/clinics/${selectedClinic}/enroll`, formData);
+      await api.post(`/api/clinics/${selectedClinic}/enroll`, formData, config);
       alert('Enrolled in clinic successfully!');
-      window.location.reload();
+      setSelectedClinic(null);
+      navigate('/dashboard');
     } catch (error) {
       alert(error.response?.data?.message || 'Failed to enroll');
     }
@@ -60,8 +61,13 @@ const Clinics = () => {
       
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {clinics.map(clinic => {
-          const isFull = clinic.enrolledUsers.length >= clinic.availableSeats;
-          const isEnrolled = user && clinic.enrolledUsers.some(u => u.user === user._id);
+          const enrolledUsers = clinic.enrolledUsers || [];
+          const isFull = enrolledUsers.length >= clinic.availableSeats;
+          const isEnrolled = user && enrolledUsers.some(u => {
+            if (!u || !u.user) return false;
+            const uid = typeof u.user === 'object' ? u.user._id : u.user;
+            return uid === user._id;
+          });
           
           return (
             <div key={clinic._id} className="card border-t-4 border-t-brand-yellow">
@@ -71,12 +77,12 @@ const Clinics = () => {
               <div className="bg-gray-50 rounded-lg p-4 mb-6">
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-gray-600">Available Seats</span>
-                  <span className="font-bold">{clinic.availableSeats - clinic.enrolledUsers.length}</span>
+                  <span className="font-bold">{clinic.availableSeats - enrolledUsers.length}</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2.5">
                   <div 
                     className="bg-brand-yellow h-2.5 rounded-full" 
-                    style={{ width: `${(clinic.enrolledUsers.length / clinic.availableSeats) * 100}%` }}
+                    style={{ width: `${(enrolledUsers.length / clinic.availableSeats) * 100}%` }}
                   ></div>
                 </div>
               </div>
@@ -84,12 +90,12 @@ const Clinics = () => {
               <div className="mb-6">
                 <h4 className="text-sm font-semibold text-gray-500 mb-2">Enrolled Players</h4>
                 <div className="flex flex-wrap gap-2">
-                  {clinic.enrolledUsers.map((p, i) => (
+                  {enrolledUsers.map((p, i) => (
                     <div key={i} className="text-xs bg-gray-200 px-2 py-1 rounded-full font-medium" title={p.skillLevel}>
                       {p.name}
                     </div>
                   ))}
-                  {clinic.enrolledUsers.length === 0 && <span className="text-sm text-gray-400">Be the first to enroll!</span>}
+                  {enrolledUsers.length === 0 && <span className="text-sm text-gray-400">Be the first to enroll!</span>}
                 </div>
               </div>
 

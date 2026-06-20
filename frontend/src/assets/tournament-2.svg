@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#facc15" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#b)" />
+  <path d="M120 720 Q300 520 520 680 T1080 600" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" opacity="0.45" />
+  <circle cx="330" cy="220" r="120" fill="#ffffff" opacity="0.2" />
+  <text x="50%" y="45%" text-anchor="middle" fill="#0f172a" font-family="Inter, sans-serif" font-size="88" font-weight="800">League</text>
+  <text x="50%" y="58%" text-anchor="middle" fill="#0f172a" font-family="Inter, sans-serif" font-size="42" font-weight="700">Team Doubles</text>
+</svg>

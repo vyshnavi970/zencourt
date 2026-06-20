@@ -9,10 +9,10 @@ const Clinic = require('./models/Clinic');
 const Event = require('./models/Event');
 
 dotenv.config();
-connectDB();
 
 const importData = async () => {
   try {
+    await connectDB();
     await User.deleteMany();
     await Court.deleteMany();
     await Slot.deleteMany();
@@ -31,9 +31,12 @@ const importData = async () => {
 
     // Create Courts
     const courts = await Court.create([
-      { name: 'Neon Premium Court', location: 'HSR Sector 2', price: 950 },
-      { name: 'Elite Glass Court', location: 'HSR Sector 6', price: 1200 },
-      { name: 'Public Arena', location: 'HSR Sector 4', price: 600 }
+      { name: 'Court 1 (Alpha)', location: 'HSR Layout, Sector 2', price: 950, hasRecording: true },
+      { name: 'Court 2 (South)', location: 'HSR Layout, Sector 2', price: 950, hasRecording: false },
+      { name: 'Court 3 (West)', location: 'HSR Layout, Sector 2', price: 950, hasRecording: true },
+      { name: 'Court 4 (North)', location: 'HSR Layout, Sector 2', price: 950, hasRecording: false },
+      { name: 'Court 5 (Elite)', location: 'HSR Layout, Sector 2', price: 950, hasRecording: true },
+      { name: 'Court 6 (Open)', location: 'HSR Layout, Sector 2', price: 950, hasRecording: false }
     ]);
 
     // Create Slots
@@ -65,6 +68,26 @@ const importData = async () => {
     // Create Clinics
     await Clinic.create([
       { coachName: 'Sabari', title: 'Pro Pickleball Academy', description: 'Advanced tactics and drilling', days: ['Mon', 'Wed', 'Fri'], time: '06:00 AM', price: 2500, availableSeats: 12 }
+    ]);
+
+    // Create Games (Matches)
+    await Game.create([
+      // Beginner
+      { skillLevel: 'Beginner', gameType: 'Singles', date: '2026-05-18', time: '06:00 AM', maxPlayers: 2, players: [] },
+      { skillLevel: 'Beginner', gameType: 'Doubles', date: '2026-05-18', time: '07:00 AM', maxPlayers: 4, players: [] },
+      { skillLevel: 'Beginner', gameType: 'Singles', date: '2026-05-19', time: '08:00 AM', maxPlayers: 2, players: [] },
+      // Intermediate
+      { skillLevel: 'Intermediate', gameType: 'Doubles', date: '2026-05-18', time: '09:00 AM', maxPlayers: 4, players: [] },
+      { skillLevel: 'Intermediate', gameType: 'Singles', date: '2026-05-19', time: '05:00 PM', maxPlayers: 2, players: [] },
+      { skillLevel: 'Intermediate', gameType: 'Doubles', date: '2026-05-20', time: '06:00 PM', maxPlayers: 4, players: [] },
+      // Advanced
+      { skillLevel: 'Advanced', gameType: 'Singles', date: '2026-05-18', time: '07:00 PM', maxPlayers: 2, players: [] },
+      { skillLevel: 'Advanced', gameType: 'Doubles', date: '2026-05-19', time: '06:00 PM', maxPlayers: 4, players: [] },
+      { skillLevel: 'Advanced', gameType: 'Singles', date: '2026-05-21', time: '08:00 AM', maxPlayers: 2, players: [] },
+      // Pro
+      { skillLevel: 'Pro', gameType: 'Doubles', date: '2026-05-18', time: '05:00 PM', maxPlayers: 4, players: [] },
+      { skillLevel: 'Pro', gameType: 'Singles', date: '2026-05-20', time: '07:00 AM', maxPlayers: 2, players: [] },
+      { skillLevel: 'Pro', gameType: 'Doubles', date: '2026-05-22', time: '06:00 PM', maxPlayers: 4, players: [] }
     ]);
 
     console.log('✅ Industry Data Imported Successfully!');
